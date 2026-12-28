@@ -14,3 +14,6 @@ The Books section contains seven editions of A Complete Guide to Good Pronunciat
 Create a repository named golden-touch-dimension, upload or push the project files in its root, then open Settings > Pages, choose Deploy from a branch > main > /(root), and Save. No build required. The site works from a repository subpath.
 
 Teacher Training and Future Programmes are shown as planned, not active services. The teaching scene is an AI-generated illustration based on the founder's photograph. Review this and verify all copy before public launch.
+
+## Programme images
+Each programme card shows a 3:2 illustrative image (assets/phonics.png, diction.png, learn-english.png, school-programmes.png, teacher-training.png, future-programmes.png). These are AI-generated illustrations and are labelled as such on the site. The Books & Learning Resources card uses the existing book covers.
