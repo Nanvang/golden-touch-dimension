@@ -19,6 +19,9 @@ The `#booking` section (`booking.js`) lets parents, guardians, and adult learner
 - Captures learner's name, age, current grade, parent/guardian name and WhatsApp number, online/physical format preference, individual/group class preference, preferred date and time, optional notes, and parent/guardian authority confirmation.
 - All requests are sent as a structured WhatsApp message to `+234 812 637 6023`. Availability, schedules, class fees, and reading assessment fees are confirmed directly by GTD; no online payment or automatic booking confirmation is performed.
 
+## School partnerships
+The `#partnerships` section (`partnerships.js`) presents GTD's five school offerings (Literacy & Phonics, Diction & Pronunciation, English Learning, Bulk Textbook Supply, and planned Teacher Training), a 4-step partnership process, a school-specific FAQ, a multi-service **Request a Proposal** form directed to WhatsApp (`+234 812 637 6023`), and a prepared future Partner Schools container (`window.GTD_PARTNER_SCHOOLS`, kept empty until verified partner schools grant permission).
+
 ## GitHub Pages
 Create a repository named golden-touch-dimension, upload or push the project files in its root, then open Settings > Pages, choose Deploy from a branch > main > /(root), and Save. No build required. The site works from a repository subpath.
 
