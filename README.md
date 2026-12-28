@@ -7,8 +7,12 @@ Open index.html or run `python -m http.server 8000` in this directory, then visi
 ## WhatsApp launch setup
 WhatsApp is configured to +234 812 637 6023, as provided by the owner. The site opens the WhatsApp chat and the enquiry form pre-fills the selected service and message. Confirm the number is registered to the business before public launch.
 
-## Book catalogue
-The Books section contains seven editions of A Complete Guide to Good Pronunciation by Goodness C. Oyibo-Ikechukwu, from Nursery 1 and 2 to Grades 1–5, using the original covers supplied in the scanned PDF. Each edition has a dedicated WhatsApp enquiry link. No prices are listed. Edit the BOOKS array in script.js to maintain the catalogue.
+## Book catalogue & ordering system
+The Books section contains seven editions of A Complete Guide to Good Pronunciation by Goodness C. Oyibo-Ikechukwu, from Nursery 1 and 2 to Grades 1–5, using the original supplied covers:
+- **Catalogue & details:** Each edition displays title, author, grade level, sample price (clearly marked as subject to confirmation), cover zoom lightbox, View Details dialog (with clearly labelled temporary sample-page placeholders until the author supplies interior pages), and Add to Cart.
+- **Shopping cart:** Persisted in `localStorage` (`gtd-cart-v1`) with item badge count, quantity controls, automatic estimated subtotals, and WhatsApp checkout (`+234 812 637 6023`). No online payment is taken.
+- **School bulk ordering:** Dedicated bulk order form capturing school name, contact person, phone number, school location, required books/quantities (or copied from cart), and additional instructions, formatted for WhatsApp confirmation.
+- **Editing book data:** Edit `books-data.js` (`window.GTD_SHOP`) to update prices, descriptions, product details, or interior sample preview paths (`previews: [...]`).
 
 ## GitHub Pages
 Create a repository named golden-touch-dimension, upload or push the project files in its root, then open Settings > Pages, choose Deploy from a branch > main > /(root), and Save. No build required. The site works from a repository subpath.
