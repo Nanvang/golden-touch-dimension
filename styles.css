@@ -528,3 +528,93 @@ body:has(dialog[open]){overflow:hidden}
   .cred-reveal{opacity:1;transform:none}
   .cred-reveal.is-visible:hover,.gallery-card:hover .gallery-trigger img{transform:none}
 }
+
+/* ===== 3-Page Architecture & Progressive-Disclosure Modal System ===== */
+.section{padding:104px 0}
+@media(max-width:1024px){.section{padding:80px 0}}
+@media(max-width:768px){.section{padding:64px 0}}
+
+/* Active navigation indicator & clean 4-item nav */
+.nav nav{gap:30px}
+.nav nav>a{position:relative;padding:6px 0}
+.nav nav>a.active,.nav nav>a[aria-current="page"]{color:var(--navy);font-weight:800}
+.nav nav>a.active::after,.nav nav>a[aria-current="page"]::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:3px;border-radius:99px;background:var(--gold)}
+@media(max-width:1060px){
+  .nav nav>a.active::after,.nav nav>a[aria-current="page"]::after{display:none}
+  .nav nav>a.active,.nav nav>a[aria-current="page"]{color:var(--gold-dark);padding-left:12px;border-left:3px solid var(--gold)}
+  .nav nav button.nav-cta{width:100%;margin-top:14px}
+}
+
+/* Sub-page heroes (Bookstore & Programmes) */
+.page-hero{padding:72px 0 68px;background:var(--cream);border-bottom:1px solid var(--line);overflow:hidden}
+.page-hero-inner{display:flex;align-items:center;justify-content:space-between;gap:48px}
+.page-hero-inner>div:first-child{max-width:660px}
+.page-hero h1{font-size:clamp(40px,4.8vw,66px)}
+.page-hero .lede{margin:20px 0 28px}
+.page-hero-books{display:flex;align-items:flex-end;flex-shrink:0;padding:12px 14px 8px}
+.page-hero-books img{width:104px;height:auto;aspect-ratio:5/7;object-fit:cover;border-radius:8px;border:3px solid var(--white);box-shadow:0 14px 28px #0d203833;margin-left:-30px}
+.page-hero-books img:first-child{margin-left:0;transform:rotate(-8deg) translateY(6px)}
+.page-hero-books img:nth-child(2){transform:rotate(-3deg)}
+.page-hero-books img:nth-child(3){transform:rotate(3deg)}
+.page-hero-books img:nth-child(4){transform:rotate(8deg) translateY(6px)}
+@media(max-width:900px){.page-hero{padding:52px 0 48px}.page-hero-inner{flex-direction:column;align-items:flex-start;gap:28px}.page-hero-books img{width:82px;margin-left:-22px}}
+
+/* Programme action buttons & featured assessment card */
+.card-action{background:none;border:0;padding:0;margin-top:auto;min-height:44px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;color:var(--gold-dark);font-size:14.5px;font-weight:700;cursor:pointer}
+.card-action:hover{text-decoration:underline;color:var(--navy)}
+.assessment-card{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 14px 32px #0d203826}
+.assessment-card:hover{border-color:var(--gold)}
+.assessment-card h3{color:#fff;font:600 25px/1.25 var(--serif);margin-bottom:12px}
+.assessment-card p{color:#dae2ee}
+.assessment-card .assessment-pill{align-self:flex-start;margin-bottom:14px}
+.assessment-card .button{margin-top:auto;width:100%}
+
+/* Focused School Partnership showcase on programmes.html */
+.partner-showcase{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:48px;align-items:center;margin-bottom:44px}
+.partner-visual{border-radius:var(--radius);overflow:hidden;border:2px solid var(--gold);box-shadow:0 18px 40px #142b491c;background:var(--cream)}
+.partner-visual img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.pillar-list{display:grid;gap:14px;margin:0 0 28px;padding:0;list-style:none}
+.pillar-list li{position:relative;padding-left:26px;color:var(--muted);font-size:15.5px;line-height:1.55}
+.pillar-list li::before{content:'✓';position:absolute;left:0;top:0;color:var(--gold-dark);font-weight:800}
+.pillar-list strong{color:var(--navy)}
+@media(max-width:900px){.partner-showcase{grid-template-columns:1fr;gap:28px}}
+
+/* Calm CTA strip, inline links & footer button */
+.cta-strip{background:var(--navy);color:#fff;padding:78px 0}
+.cta-strip-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 44px}
+.cta-strip-inner>div:first-child{max-width:580px}
+.cta-strip h2{color:#fff}
+.cta-strip .eyebrow,.cta-strip h2 em{color:#f6c65d}
+.cta-strip p{margin:16px 0 0;color:#dae2ee;font-size:17px}
+.cta-strip-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.inline-link{color:var(--gold-dark);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.inline-link:hover{color:var(--navy)}
+.footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;font-size:14px}
+.footer-btn{background:none;border:0;padding:0;color:inherit;font-size:14px;cursor:pointer}
+.footer-btn:hover{color:var(--gold)}
+.cart-secondary-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart-secondary-actions .link-button{min-height:36px;padding:4px 0;font-size:13.5px}
+
+/* Progressive-Disclosure Form Modals (Desktop/Tablet centered, Mobile full-screen panel) */
+.form-modal{width:min(640px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 36px);border-radius:22px;background:var(--paper);overflow:hidden}
+.form-modal-wide{width:min(760px,calc(100% - 32px))}
+.form-modal[open]{animation:modal-pop .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes modal-pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.modal-shell{display:flex;flex-direction:column;max-height:calc(100dvh - 36px)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 26px;background:var(--white);border-bottom:1px solid var(--line);flex-shrink:0}
+.modal-head .eyebrow{margin:0 0 4px}
+.modal-head h2{margin:0;font-size:clamp(22px,2.6vw,28px)}
+.modal-head .dialog-close{position:static;flex-shrink:0}
+.modal-body{display:flex;flex-direction:column;gap:16px;padding:22px 26px 26px;overflow-y:auto;overscroll-behavior:contain}
+.modal-note{margin:0;padding:12px 15px;border-left:3px solid var(--gold);border-radius:10px;background:var(--cream);color:var(--ink);font-size:13.5px;line-height:1.55}
+.modal-body>.button{width:100%;margin-top:4px}
+
+@media(max-width:640px){
+  .form-modal,.form-modal-wide{width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  .modal-shell{height:100dvh;max-height:100dvh}
+  .modal-head{padding:14px 18px}
+  .modal-body{flex:1;padding:18px 18px 28px}
+  .cta-strip{padding:58px 0}
+  .cta-strip-actions,.cta-strip-actions .button,.cta-strip-actions .whatsapp-contact{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.form-modal[open]{animation:none}}

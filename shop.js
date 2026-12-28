@@ -1,7 +1,10 @@
 /*
-  Golden Touch Dimension – book catalogue, cart, school bulk orders and WhatsApp checkout.
-  Book data (prices, descriptions, preview paths) lives in books-data.js.
-  No online payment is taken: orders are sent to WhatsApp for confirmation.
+  Golden Touch Dimension – Cross-page Bookstore, Shopping Cart & Cover/Detail Modals.
+  - Book data (prices, descriptions, preview paths) lives in books-data.js (window.GTD_SHOP).
+  - Cart items persist across index.html, books.html and programmes.html via localStorage ('gtd-cart-v1').
+  - Checkout fields (customer name & delivery location) persist in sessionStorage ('gtd-cart-meta-v1').
+  - Injects shared #cart-drawer, #cover-dialog, #book-dialog and #toast on every page so visitors can
+    review their cart and checkout on WhatsApp (+234 812 637 6023) from anywhere on the site.
 */
 (function () {
   'use strict';
@@ -13,8 +16,8 @@
   const PRICE_NOTE = SHOP.priceNote || 'Sample price, subject to confirmation.';
   const PLACEHOLDERS = Number.isInteger(SHOP.previewPlaceholders) ? SHOP.previewPlaceholders : 3;
   const STORAGE_KEY = 'gtd-cart-v1';
+  const META_KEY = 'gtd-cart-meta-v1';
   const MAX_QTY = 999;
-  const MAX_BULK = 99999;
 
   const byId = {};
   BOOKS.forEach(b => { byId[b.id] = b; });
@@ -26,21 +29,70 @@
   const label = b => b.title + ' (' + b.grade + ')';
   const clamp = (q, max) => { q = Math.floor(Number(q)); return Number.isFinite(q) ? Math.min(Math.max(q, 0), max) : 0; };
   const waUrl = text => 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text);
-  const waIconEl = $('.whatsapp-contact svg');
-  const waIcon = () => (waIconEl ? waIconEl.outerHTML : '');
+  const waIcon = () => window.GTD_WA_SVG || '';
 
   const ICON = {
     zoom: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>',
     page: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
   };
 
-  function openWhatsApp(url) {
-    const w = window.open(url, '_blank');
-    if (w) { try { w.opener = null; } catch (e) { /* ignore */ } } else { window.location.href = url; }
+  /* ---------- Ensure shared cart & book dialogs exist on every page ---------- */
+  function ensureOverlays() {
+    if (!$('#cover-dialog')) {
+      document.body.insertAdjacentHTML('beforeend', `
+        <dialog id="cover-dialog" class="cover-dialog" aria-labelledby="cover-dialog-title">
+          <div class="dialog-inner">
+            <button class="dialog-close" type="button" data-close aria-label="Close enlarged image">×</button>
+            <img id="cover-dialog-img" alt="">
+            <p id="cover-dialog-title" class="cover-caption"></p>
+          </div>
+        </dialog>`);
+    }
+    if (!$('#book-dialog')) {
+      document.body.insertAdjacentHTML('beforeend', `
+        <dialog id="book-dialog" class="book-dialog" aria-labelledby="book-dialog-title">
+          <div class="dialog-inner">
+            <button class="dialog-close" type="button" data-close aria-label="Close book details">×</button>
+            <div id="book-dialog-body"></div>
+          </div>
+        </dialog>`);
+    }
+    if (!$('#cart-drawer')) {
+      document.body.insertAdjacentHTML('beforeend', `
+        <dialog id="cart-drawer" class="cart-drawer" aria-labelledby="cart-title">
+          <div class="cart-panel">
+            <div class="cart-head">
+              <h2 id="cart-title" tabindex="-1">Your cart <span id="cart-head-count"></span></h2>
+              <button class="dialog-close" type="button" data-close aria-label="Close cart">×</button>
+            </div>
+            <div class="cart-body">
+              <ul id="cart-items" class="cart-items"></ul>
+              <div id="cart-empty" class="cart-empty">
+                <p>Your cart is empty.</p>
+                <a class="button outline" href="books.html">Browse Bookstore</a>
+              </div>
+            </div>
+            <div id="cart-foot" class="cart-foot" hidden>
+              <div class="cart-subtotal"><span>Estimated subtotal</span><strong id="cart-subtotal">₦0</strong></div>
+              <p class="cart-note">Sample prices, subject to confirmation. GTD will confirm the final price, availability and delivery on WhatsApp. No payment is taken online.</p>
+              <div class="cart-fields">
+                <label for="cart-name">Your name (optional)<input id="cart-name" type="text" autocomplete="name" maxlength="120"></label>
+                <label for="cart-location">Delivery location (optional)<input id="cart-location" type="text" maxlength="160"></label>
+              </div>
+              <a id="cart-checkout" class="button whatsapp" href="#" target="_blank" rel="noopener noreferrer">${waIcon()} Checkout on WhatsApp</a>
+              <div class="cart-secondary-actions">
+                <button type="button" class="link-button" data-open-modal="bulk-order">Ordering for a school?</button>
+                <button id="cart-clear" class="link-button cart-clear" type="button">Clear cart</button>
+              </div>
+            </div>
+          </div>
+        </dialog>`);
+    }
+    if (!$('#toast')) {
+      document.body.insertAdjacentHTML('beforeend', '<div id="toast" class="toast" role="status" aria-live="polite"></div>');
+    }
   }
-
-  // Insert the shared WhatsApp icon wherever the markup asks for it.
-  $$('[data-wa-icon]').forEach(el => { el.outerHTML = waIcon(); });
+  ensureOverlays();
 
   /* ---------- Cart state (persisted in localStorage) ---------- */
   function loadCart() {
@@ -54,10 +106,11 @@
     } catch (e) { return {}; }
   }
   let cart = loadCart();
-  function saveCart() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) { /* storage unavailable */ } }
+  function saveCart() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) { /* ignore */ } }
   const cartItems = () => BOOKS.filter(b => cart[b.id]).map(b => ({ book: b, qty: cart[b.id] }));
   const cartCount = () => cartItems().reduce((s, i) => s + i.qty, 0);
   const cartTotal = () => cartItems().reduce((s, i) => s + i.qty * i.book.price, 0);
+
   function setQty(id, q) {
     if (!byId[id]) return;
     q = clamp(q, MAX_QTY);
@@ -67,7 +120,23 @@
   }
   function addToCart(id) { setQty(id, (cart[id] || 0) + 1); bumpCount(); }
 
-  /* ---------- Catalogue ---------- */
+  /* ---------- Preserve checkout meta (name & delivery location) ---------- */
+  function loadMeta() {
+    try { return JSON.parse(sessionStorage.getItem(META_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveMeta() {
+    try {
+      sessionStorage.setItem(META_KEY, JSON.stringify({
+        name: ($('#cart-name') || {}).value || '',
+        location: ($('#cart-location') || {}).value || ''
+      }));
+    } catch (e) { /* ignore */ }
+  }
+  const initialMeta = loadMeta();
+  if ($('#cart-name') && initialMeta.name) $('#cart-name').value = initialMeta.name;
+  if ($('#cart-location') && initialMeta.location) $('#cart-location').value = initialMeta.location;
+
+  /* ---------- Catalogue (on books.html) ---------- */
   const list = $('#books-list');
   if (list && BOOKS.length) {
     const empty = $('#books-empty');
@@ -89,24 +158,38 @@
       </article>`).join('');
   }
 
-  /* ---------- Dialogs ---------- */
+  /* ---------- Dialog helpers with focus restoration ---------- */
   const coverDialog = $('#cover-dialog');
   const bookDialog = $('#book-dialog');
   const cartDrawer = $('#cart-drawer');
-  function openDialog(d) {
+  let lastTrigger = null;
+
+  function openDialog(d, trigger) {
     if (!d || d.open) return;
+    if (trigger) lastTrigger = trigger;
     if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
   }
-  function closeDialog(d) { if (d && d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); } }
-  $$('dialog').forEach(d => d.addEventListener('click', e => {
-    if (e.target === d || e.target.closest('[data-close]')) closeDialog(d);
-  }));
+  function closeDialog(d) {
+    if (!d || !d.open) return;
+    if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+  }
+  [coverDialog, bookDialog, cartDrawer].forEach(d => {
+    if (!d) return;
+    d.addEventListener('click', e => {
+      if (e.target === d || e.target.closest('[data-close]')) closeDialog(d);
+    });
+    d.addEventListener('close', () => {
+      if (lastTrigger && document.contains(lastTrigger) && !document.querySelector('dialog[open]')) {
+        try { lastTrigger.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      }
+    });
+  });
 
-  function openZoom(src, title) {
+  function openZoom(src, title, trigger) {
     const img = $('#cover-dialog-img');
     img.src = src; img.alt = title;
     $('#cover-dialog-title').textContent = title;
-    openDialog(coverDialog);
+    openDialog(coverDialog, trigger);
   }
 
   function detailHTML(b) {
@@ -156,12 +239,12 @@
       </div>`;
   }
 
-  function openDetails(id) {
+  function openDetails(id, trigger) {
     const b = byId[id];
     if (!b || !bookDialog) return;
     $('#book-dialog-body').innerHTML = detailHTML(b);
     bookDialog.dataset.book = id;
-    openDialog(bookDialog);
+    openDialog(bookDialog, trigger);
     bookDialog.scrollTop = 0;
     renderDetailStatus(false);
   }
@@ -174,12 +257,12 @@
     el.innerHTML = q ? `${justAdded ? 'Added to cart. ' : ''}${q} in your cart. <button type="button" class="link-button" data-open-cart>View cart</button>` : '';
   }
 
-  function openCart() {
+  function openCart(trigger) {
     closeDialog(bookDialog);
     closeDialog(coverDialog);
     hideToast();
     renderCart();
-    openDialog(cartDrawer);
+    openDialog(cartDrawer, trigger);
   }
 
   /* ---------- Toast ---------- */
@@ -205,8 +288,18 @@
     setTimeout(() => { btn.textContent = original; btn.classList.remove('added'); delete btn.dataset.busy; }, 1400);
   }
 
-  /* ---------- Global actions ---------- */
+  /* ---------- Global click delegation ---------- */
   document.addEventListener('click', e => {
+    // If "Browse Bookstore" is clicked inside cart while already on books.html, just close the drawer.
+    const browse = e.target.closest('#cart-empty a[href="books.html"]');
+    if (browse && (window.location.pathname.toLowerCase().endsWith('books.html'))) {
+      e.preventDefault();
+      closeDialog(cartDrawer);
+      const sec = $('#books');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
     const t = e.target.closest('[data-add],[data-details],[data-zoom],[data-zoom-src],[data-open-cart]');
     if (!t) return;
     if (t.hasAttribute('data-add')) {
@@ -217,19 +310,19 @@
       if (t.closest('#book-dialog')) renderDetailStatus(true);
       else { flashAdded(t); toast(b.grade + ' added to cart'); }
     } else if (t.hasAttribute('data-details')) {
-      openDetails(t.dataset.details);
+      openDetails(t.dataset.details, t);
     } else if (t.hasAttribute('data-zoom')) {
       const b = byId[t.dataset.zoom];
-      if (b) openZoom(b.cover, label(b) + ' — cover');
+      if (b) openZoom(b.cover, label(b) + ' — cover', t);
     } else if (t.hasAttribute('data-zoom-src')) {
-      openZoom(t.dataset.zoomSrc, t.dataset.zoomTitle || 'Sample page');
+      openZoom(t.dataset.zoomSrc, t.dataset.zoomTitle || 'Sample page', t);
     } else if (t.hasAttribute('data-open-cart')) {
       e.preventDefault();
-      openCart();
+      openCart(t);
     }
   });
 
-  /* ---------- Cart drawer ---------- */
+  /* ---------- Cart drawer rendering ---------- */
   const cartList = $('#cart-items');
   function itemHTML(i) {
     const b = i.book, id = esc(b.id), name = esc(label(b));
@@ -265,6 +358,7 @@
     lines.push('', 'Please confirm the final prices, availability and delivery. Thank you.');
     return lines.join('\n');
   }
+
   function updateCheckout() {
     const a = $('#cart-checkout');
     if (a) a.href = cartItems().length ? waUrl(cartMessage()) : '#';
@@ -307,7 +401,10 @@
       if (input) setQty(input.dataset.id, Math.max(1, clamp(input.value, MAX_QTY)));
     });
   }
-  ['#cart-name', '#cart-location'].forEach(s => { const el = $(s); if (el) el.addEventListener('input', updateCheckout); });
+  ['#cart-name', '#cart-location'].forEach(s => {
+    const el = $(s);
+    if (el) el.addEventListener('input', () => { saveMeta(); updateCheckout(); });
+  });
   const clearBtn = $('#cart-clear');
   if (clearBtn) clearBtn.addEventListener('click', () => {
     if (window.confirm('Remove all books from your cart?')) { cart = {}; saveCart(); renderCart(); $('#cart-title').focus(); }
@@ -315,101 +412,15 @@
   const checkout = $('#cart-checkout');
   if (checkout) checkout.addEventListener('click', e => { if (!cartItems().length) e.preventDefault(); else updateCheckout(); });
 
-  // Keep the cart in sync across browser tabs.
   window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { cart = loadCart(); renderCart(); } });
+  window.addEventListener('pageshow', () => { cart = loadCart(); renderCart(); });
 
-  /* ---------- School bulk orders ---------- */
-  const bulkForm = $('#bulk-form');
-  if (bulkForm && BOOKS.length) {
-    const rows = $('#bulk-book-list');
-    const sameTitle = BOOKS.every(b => b.title === BOOKS[0].title);
-    const series = $('#bulk-series');
-    if (series && sameTitle) series.textContent = `${BOOKS[0].title} by ${BOOKS[0].author}`;
-    rows.innerHTML = BOOKS.map(b => `
-      <div class="bulk-row">
-        <label for="bulk-qty-${esc(b.id)}"><span>${esc(sameTitle ? b.grade : label(b))}</span><small>${money(b.price)} each · sample price</small></label>
-        <input type="number" id="bulk-qty-${esc(b.id)}" data-id="${esc(b.id)}" min="0" max="${MAX_BULK}" step="1" inputmode="numeric" value="0">
-        <output id="bulk-line-${esc(b.id)}" for="bulk-qty-${esc(b.id)}" aria-live="off">${money(0)}</output>
-      </div>`).join('');
-
-    const qtyInputs = () => $$('input[data-id]', rows);
-    const bulkLines = () => qtyInputs().map(i => ({ book: byId[i.dataset.id], qty: clamp(i.value, MAX_BULK) })).filter(l => l.qty > 0);
-    const errorEl = $('#bulk-error');
-    const successEl = $('#bulk-success');
-    function setStatus(type, msg, list) {
-      errorEl.hidden = true; successEl.hidden = true;
-      if (!type) return;
-      const el = type === 'error' ? errorEl : successEl;
-      el.innerHTML = esc(msg) + (list && list.length ? `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
-      el.hidden = false;
-    }
-    function updateBulk() {
-      qtyInputs().forEach(i => {
-        const b = byId[i.dataset.id];
-        $('#bulk-line-' + b.id).textContent = money(clamp(i.value, MAX_BULK) * b.price);
-      });
-      const ls = bulkLines();
-      $('#bulk-copies').textContent = ls.reduce((s, l) => s + l.qty, 0).toLocaleString('en-NG');
-      $('#bulk-total').textContent = money(ls.reduce((s, l) => s + l.qty * l.book.price, 0));
-    }
-    rows.addEventListener('input', updateBulk);
-
-    $('#bulk-from-cart').addEventListener('click', () => {
-      if (!cartItems().length) { setStatus('error', 'Your cart is empty. Add books to your cart first, or enter quantities below.'); return; }
-      qtyInputs().forEach(i => { i.value = cart[i.dataset.id] || 0; });
-      updateBulk();
-      setStatus('success', 'Quantities copied from your cart. You can adjust them before sending.');
-    });
-
-    const required = [
-      { el: $('#bulk-school'), msg: 'Enter the school name.' },
-      { el: $('#bulk-contact'), msg: "Enter the contact person's name." },
-      { el: $('#bulk-phone'), msg: 'Enter a valid phone number (7 to 15 digits).', phone: true },
-      { el: $('#bulk-location'), msg: 'Enter the school location.' }
-    ];
-    required.forEach(f => f.el.addEventListener('input', () => {
-      if (f.el.getAttribute('aria-invalid') === 'true') f.el.removeAttribute('aria-invalid');
-    }));
-
-    function bulkMessage(ls) {
-      const v = id => $(id).value.trim();
-      const lines = [
-        'Hello Golden Touch Dimension, I would like to place a school bulk order.', '',
-        `School: ${v('#bulk-school')}`,
-        `Contact person: ${v('#bulk-contact')}`,
-        `Phone: ${v('#bulk-phone')}`,
-        `Location: ${v('#bulk-location')}`, '',
-        'Books required:'
-      ];
-      ls.forEach((l, n) => lines.push(`${n + 1}. ${l.book.title} – ${l.book.grade} × ${l.qty} = ${money(l.qty * l.book.price)}`));
-      lines.push('', `Total copies: ${ls.reduce((s, l) => s + l.qty, 0)}`, `Estimated total: ${money(ls.reduce((s, l) => s + l.qty * l.book.price, 0))} (sample prices)`);
-      const notes = v('#bulk-notes');
-      if (notes) lines.push('', `Additional instructions: ${notes}`);
-      lines.push('', 'Please confirm prices, availability and delivery. Thank you.');
-      return lines.join('\n');
-    }
-
-    bulkForm.addEventListener('submit', e => {
-      e.preventDefault();
-      const errors = [];
-      let firstInvalid = null;
-      required.forEach(f => {
-        const val = f.el.value.trim();
-        let ok = val.length > 0;
-        if (ok && f.phone) {
-          const digits = val.replace(/\D/g, '');
-          ok = /^[+\d\s().-]+$/.test(val) && digits.length >= 7 && digits.length <= 15;
-        }
-        if (ok) f.el.removeAttribute('aria-invalid'); else { f.el.setAttribute('aria-invalid', 'true'); errors.push(f.msg); firstInvalid = firstInvalid || f.el; }
-      });
-      const ls = bulkLines();
-      if (!ls.length) { errors.push('Enter a quantity for at least one book.'); firstInvalid = firstInvalid || qtyInputs()[0]; }
-      if (errors.length) { setStatus('error', 'Please check the following:', errors); firstInvalid.focus(); return; }
-      openWhatsApp(waUrl(bulkMessage(ls)));
-      setStatus('success', 'WhatsApp has opened with your bulk order. Review the message, then press send.');
-    });
-    updateBulk();
-  }
+  // Expose cart snapshot helper so the School Bulk Order modal can copy cart quantities.
+  window.GTD_CART_API = {
+    getMap: () => Object.assign({}, cart),
+    hasItems: () => cartItems().length > 0,
+    closeCart: () => closeDialog(cartDrawer)
+  };
 
   renderCart();
 })();
