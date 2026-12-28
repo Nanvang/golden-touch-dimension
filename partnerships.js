@@ -22,23 +22,20 @@ window.GTD_PARTNER_SCHOOLS = window.GTD_PARTNER_SCHOOLS || [
     $$('[data-wa-icon]').forEach(el => { el.outerHTML = waSvg.outerHTML; });
   }
 
-  /* ---------- Future Partner Schools container ---------- */
-  const schools = Array.isArray(window.GTD_PARTNER_SCHOOLS) ? window.GTD_PARTNER_SCHOOLS.filter(s => s && s.name) : [];
+  /* ---------- Future Partner Schools container (synced with centralized credibility-data.js) ---------- */
+  const credSchools = (window.GTD_CREDIBILITY && Array.isArray(window.GTD_CREDIBILITY.partner_schools))
+    ? window.GTD_CREDIBILITY.partner_schools
+    : [];
+  const legacySchools = Array.isArray(window.GTD_PARTNER_SCHOOLS) ? window.GTD_PARTNER_SCHOOLS : [];
+  const schools = (credSchools.length ? credSchools : legacySchools).filter(s => s && s.name && s.published !== false);
+  const schoolsSec = $('#partner-schools-section');
   const schoolsList = $('#partner-schools-list');
   const schoolsEmpty = $('#partner-schools-empty');
-  if (schoolsList && schoolsEmpty) {
-    if (schools.length) {
-      schoolsEmpty.hidden = true;
-      schoolsList.hidden = false;
-      schoolsList.innerHTML = schools.map(s => `
-        <article class="partner-school-item">
-          ${s.logo ? `<img src="${esc(s.logo)}" alt="${esc(s.name)} logo" loading="lazy" decoding="async">` : ''}
-          <div><strong>${esc(s.name)}</strong>${s.location ? `<small>${esc(s.location)}</small>` : ''}</div>
-        </article>`).join('');
-    } else {
-      schoolsList.hidden = true;
-      schoolsEmpty.hidden = false;
-    }
+  if (schoolsSec && schoolsList && schoolsEmpty) {
+    // Hidden on the public site when empty; dedicated #partner-schools section in credibility.js handles layout & local preview.
+    schoolsSec.hidden = true;
+    schoolsList.hidden = true;
+    schoolsEmpty.hidden = true;
   }
 
   /* ---------- School Partnership Form ---------- */

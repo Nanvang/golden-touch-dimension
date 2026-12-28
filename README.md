@@ -20,7 +20,13 @@ The `#booking` section (`booking.js`) lets parents, guardians, and adult learner
 - All requests are sent as a structured WhatsApp message to `+234 812 637 6023`. Availability, schedules, class fees, and reading assessment fees are confirmed directly by GTD; no online payment or automatic booking confirmation is performed.
 
 ## School partnerships
-The `#partnerships` section (`partnerships.js`) presents GTD's five school offerings (Literacy & Phonics, Diction & Pronunciation, English Learning, Bulk Textbook Supply, and planned Teacher Training), a 4-step partnership process, a school-specific FAQ, a multi-service **Request a Proposal** form directed to WhatsApp (`+234 812 637 6023`), and a prepared future Partner Schools container (`window.GTD_PARTNER_SCHOOLS`, kept empty until verified partner schools grant permission).
+The `#partnerships` section (`partnerships.js`) presents GTD's five school offerings (Literacy & Phonics, Diction & Pronunciation, English Learning, Bulk Textbook Supply, and planned Teacher Training), a 4-step partnership process, a school-specific FAQ, and a multi-service **Request a Proposal** form directed to WhatsApp (`+234 812 637 6023`).
+
+## Credibility & trust (Supabase-ready)
+`credibility-data.js` (`window.GTD_CREDIBILITY`) and `credibility.js` (`window.GTD_CREDIBILITY_UI`) prepare six reusable sections: **Founder Credentials** (`#founder-credentials`), **Our Impact** (`#impact`), **Success Stories** (`#success-stories`), **Testimonials** (`#testimonials`), **Partner Schools** (`#partner-schools`), and **Photo & Video Gallery** (`#gallery` + `#media-dialog` lightbox/video player):
+- **Public behaviour:** All six arrays start empty (`[]`), and any empty section remains completely hidden (`hidden`) on the public website until genuine, verified records are added. No fictional quotes, people, schools, statistics, or stock photos are included.
+- **Local developer preview:** Open `http://localhost:8000/?preview=credibility` (only active on `localhost` / `127.0.0.1` / `file://`) to preview all six layouts, filter tabs, image enlargement, and video player modal using structural wireframe slots.
+- **Future Supabase integration:** Flat `snake_case` record schemas (`id`, `sort_order`, `published`, etc.) match future PostgreSQL tables and can be rendered asynchronously via `window.GTD_CREDIBILITY_UI.render(data)`.
 
 ## GitHub Pages
 Create a repository named golden-touch-dimension, upload or push the project files in its root, then open Settings > Pages, choose Deploy from a branch > main > /(root), and Save. No build required. The site works from a repository subpath.
