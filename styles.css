@@ -225,3 +225,69 @@ body:has(dialog[open]){overflow:hidden}
   .cart-head,.cart-foot{padding-inline:16px}.cart-body{padding-inline:16px}
 }
 @media(max-width:380px){.book-actions{grid-template-columns:1fr}.cart-fields{grid-template-columns:1fr}}
+
+/* ===== Phase 2, Module 2: Class booking & reading assessment ===== */
+@media(max-width:1200px){.nav nav{gap:18px}.nav-cta{padding:10px 15px}}
+@media(max-width:1040px){.nav nav{gap:13px;font-size:14px}}
+
+.booking{background:var(--cream);border-top:1px solid var(--line)}
+.booking-tracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 34px}
+.track-card{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border:2px solid var(--line);border-radius:16px;background:var(--white);color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 2px 10px #142b490a;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.track-card:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 12px 24px #142b4917}
+.track-card.active{border-color:var(--navy);background:var(--paper);box-shadow:0 0 0 3px #d4a5374d,0 12px 26px #142b491c}
+.track-card img{width:76px;height:56px;flex-shrink:0;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.track-card>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.track-card strong{font-size:15px;line-height:1.25;color:var(--navy)}
+.track-card small{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.track-tag{align-self:flex-start;padding:2px 8px;margin-bottom:2px;border-radius:999px;background:var(--cream);color:var(--gold-dark);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.assessment-tag{background:var(--navy);color:#f6c65d}
+
+.booking-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:42px;align-items:start}
+.booking-aside{display:flex;flex-direction:column;gap:20px}
+.assessment-callout{padding:28px;border-radius:var(--radius);background:var(--navy);color:#fff;box-shadow:0 14px 32px #0d203829}
+.assessment-pill{display:inline-block;padding:4px 10px;margin-bottom:12px;border-radius:999px;background:#ffffff1a;color:#f6c65d;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.assessment-callout h3{margin:0 0 10px;color:#fff;font:600 26px/1.2 var(--serif)}
+.assessment-callout p{margin:0 0 20px;color:#e1e7ef;font-size:15px}
+.assessment-callout strong{color:#f6c65d}
+.assessment-callout .button{width:100%}
+
+.booking-notice{padding:22px 24px;border:1px solid #ecdcb8;border-left:4px solid var(--gold);border-radius:16px;background:var(--white);font-size:14px}
+.booking-notice h4{margin:0 0 10px;color:var(--navy);font-size:16px}
+.booking-notice ul{display:grid;gap:10px;margin:0;padding-left:18px;color:var(--muted)}
+.booking-notice strong{color:var(--navy)}
+
+.booking-form{display:flex;flex-direction:column;gap:16px;padding:30px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:0 12px 30px #142b4914}
+.booking-form-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.booking-form-head .eyebrow{margin:0 0 4px}
+.booking-form-head h3{margin:0;font-size:22px}
+.field select{width:100%;min-height:48px;padding:12px;border:1px solid #c9cdd3;border-radius:8px;background:#fff;color:var(--navy);font:inherit}
+.field select[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:#b42318;background:#fff7f6}
+.field-split{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px}
+
+.choice-group{margin:0;padding:0;border:0;min-width:0}
+.choice-group legend{margin-bottom:6px;padding:0;font-size:14px;font-weight:700;color:var(--navy)}
+.choice-group legend small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice-pill{position:relative;display:flex;align-items:flex-start;gap:10px;min-height:58px;padding:10px 12px;border:1px solid #c9cdd3;border-radius:10px;background:var(--white);cursor:pointer;transition:border-color .2s,background .2s}
+.choice-pill:hover{border-color:var(--gold);background:var(--paper)}
+.choice-pill input{margin:3px 0 0;width:18px;height:18px;flex-shrink:0;accent-color:var(--navy)}
+.choice-pill span{display:flex;flex-direction:column;line-height:1.3}
+.choice-pill strong{font-size:14px;color:var(--navy)}
+.choice-pill small{font-size:12px;color:var(--muted)}
+.choice-pill:has(input:checked){border-color:var(--navy);background:var(--cream);box-shadow:inset 0 0 0 1px var(--navy)}
+.choice-group[aria-invalid="true"] .choice-pill{border-color:#b42318;background:#fff7f6}
+
+.guardian-check{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:13.5px;line-height:1.5;color:var(--ink);cursor:pointer}
+.guardian-check input{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--navy)}
+.guardian-check:has(input[aria-invalid="true"]){border-color:#b42318;background:#fff7f6}
+.booking-form>.button{width:100%}
+
+@media(max-width:1100px){.booking-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.booking-grid{grid-template-columns:1fr;gap:28px}}
+@media(max-width:600px){
+  .booking-tracks{grid-template-columns:1fr;gap:12px;margin-bottom:24px}
+  .booking-form{padding:20px}
+  .assessment-callout{padding:22px}
+  .choice-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){.field-split{grid-template-columns:1fr}}

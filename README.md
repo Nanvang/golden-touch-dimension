@@ -14,6 +14,11 @@ The Books section contains seven editions of A Complete Guide to Good Pronunciat
 - **School bulk ordering:** Dedicated bulk order form capturing school name, contact person, phone number, school location, required books/quantities (or copied from cart), and additional instructions, formatted for WhatsApp confirmation.
 - **Editing book data:** Edit `books-data.js` (`window.GTD_SHOP`) to update prices, descriptions, product details, or interior sample preview paths (`previews: [...]`).
 
+## Class booking & reading assessment
+The `#booking` section (`booking.js`) lets parents, guardians, and adult learners request **Phonics & Early Reading**, **Diction & Pronunciation**, **Learn English**, or a **Reading Assessment**:
+- Captures learner's name, age, current grade, parent/guardian name and WhatsApp number, online/physical format preference, individual/group class preference, preferred date and time, optional notes, and parent/guardian authority confirmation.
+- All requests are sent as a structured WhatsApp message to `+234 812 637 6023`. Availability, schedules, class fees, and reading assessment fees are confirmed directly by GTD; no online payment or automatic booking confirmation is performed.
+
 ## GitHub Pages
 Create a repository named golden-touch-dimension, upload or push the project files in its root, then open Settings > Pages, choose Deploy from a branch > main > /(root), and Save. No build required. The site works from a repository subpath.
 
