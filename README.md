@@ -16,4 +16,4 @@ Create a repository named golden-touch-dimension, upload or push the project fil
 Teacher Training and Future Programmes are shown as planned, not active services. The teaching scene is an AI-generated illustration based on the founder's photograph. Review this and verify all copy before public launch.
 
 ## Programme images
-Each programme card shows a 3:2 illustrative image (assets/phonics.png, diction.png, learn-english.png, school-programmes.png, teacher-training.png, future-programmes.png). These are AI-generated illustrations and are labelled as such on the site. The Books & Learning Resources card uses the existing book covers.
+Each programme card shows a 3:2 illustrative image (assets/phonics.png, diction.png, learn-english.png, school-programmes.png, teacher-training.png, future-programmes.png). These are AI-generated illustrations; no visible caption is shown on the site, and each image keeps descriptive alt text. The Books & Learning Resources card uses the existing book covers.
