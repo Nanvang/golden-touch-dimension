@@ -3,7 +3,7 @@ Multi-page static website for parents, learners and schools, built for GitHub Pa
 
 ## Pages
 - **Home (`index.html`):** Brand overview, featured learning pathways, bookstore highlight, founder profile, collapsible general FAQ, and Module 4 Credibility & Trust containers (hidden until verified records are added).
-- **Bookstore (`books.html`):** Seven graded editions of *A Complete Guide to Good Pronunciation* by Goodness C. Oyibo-Ikechukwu (Nursery 1 to Grade 5) with sample prices (`₦2,500`–`₦4,000`, subject to confirmation), cover zoom lightbox, product details modal with temporary sample-page placeholders, persistent shopping cart, and school bulk order trigger.
+- **Bookstore (`books.html`):** Eight graded editions of *A Complete Guide to Good Pronunciation* by Goodness C. Oyibo-Ikechukwu (Reception / Kindergarten to Grade 5) displayed with trimmed 3D standalone book mockups, grade filter pills, sample prices (`₦2,500`–`₦4,000`, availability and prices subject to confirmation), original flat-cover zoom lightbox, product details modal with temporary sample-page placeholders, persistent shopping cart, and school bulk order trigger.
 - **Programmes & Services (`programmes.html`):** Phonics & Early Reading, Diction & Pronunciation, Learn English, 1-on-1 Reading Assessment, Planned Teacher Training, Future Programmes, and the School Partnerships showcase & 4-step process.
 
 ## Progressive-disclosure modal forms (`modals.js` & `shop.js`)

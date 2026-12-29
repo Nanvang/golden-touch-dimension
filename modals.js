@@ -71,6 +71,7 @@
   const GRADE_OPTIONS = `
     <option value="" disabled selected>Select grade</option>
     <option>Pre-Nursery / Early Years</option>
+    <option>Reception (Kindergarten)</option>
     <option>Nursery 1</option>
     <option>Nursery 2</option>
     <option>Grade 1</option>
@@ -207,7 +208,7 @@
             </div>
             <div class="field"><label for="partner-learners">Estimated number of learners</label><input id="partner-learners" name="learners" type="number" required min="1" max="50000" step="1" inputmode="numeric" placeholder="Approximate number of pupils involved (e.g. 180)"></div>
             <fieldset class="multi-group" id="partner-grades-group"><legend>Grade levels involved <small>(select all that apply)</small></legend><div class="multi-grid">
-              <label class="check-card"><input type="checkbox" name="partnerGrades" value="Early Years / Nursery"><span>Early Years / Nursery</span></label>
+              <label class="check-card"><input type="checkbox" name="partnerGrades" value="Early Years (Reception & Nursery)"><span>Early Years (Reception &amp; Nursery)</span></label>
               <label class="check-card"><input type="checkbox" name="partnerGrades" value="Lower Primary (Grades 1–3)"><span>Lower Primary (Grades 1–3)</span></label>
               <label class="check-card"><input type="checkbox" name="partnerGrades" value="Upper Primary (Grades 4–6)"><span>Upper Primary (Grades 4–6)</span></label>
               <label class="check-card"><input type="checkbox" name="partnerGrades" value="Secondary (JSS / SSS)"><span>Secondary (JSS / SSS)</span></label>
@@ -216,7 +217,7 @@
               <label class="check-card"><input type="checkbox" name="partnerServices" value="School Literacy & Phonics Programmes"><span><strong>School Literacy &amp; Phonics Programmes</strong><small>Early reading, letter sounds &amp; blending</small></span></label>
               <label class="check-card"><input type="checkbox" name="partnerServices" value="Diction & Pronunciation"><span><strong>Diction &amp; Pronunciation</strong><small>Clear speech &amp; confident articulation</small></span></label>
               <label class="check-card"><input type="checkbox" name="partnerServices" value="English Learning Programmes"><span><strong>English Learning Programmes</strong><small>Grammar, comprehension &amp; communication</small></span></label>
-              <label class="check-card"><input type="checkbox" name="partnerServices" value="Bulk Textbook Supply (Nursery 1 – Grade 5)"><span><strong>Bulk Textbook Supply</strong><small>A Complete Guide to Good Pronunciation (7 editions)</small></span></label>
+              <label class="check-card"><input type="checkbox" name="partnerServices" value="Bulk Textbook Supply (Reception – Grade 5)"><span><strong>Bulk Textbook Supply</strong><small>A Complete Guide to Good Pronunciation (8 editions)</small></span></label>
               <label class="check-card"><input type="checkbox" name="partnerServices" value="Teacher Training (Planned — register interest)"><span><strong>Teacher Training <em class="inline-tag">Planned</em></strong><small>Register early interest for educator workshops</small></span></label>
             </div></fieldset>
             <div class="field"><label for="partner-notes">Additional information (optional)</label><textarea id="partner-notes" name="notes" rows="2" maxlength="800" placeholder="Preferred term, learning goals or questions"></textarea></div>

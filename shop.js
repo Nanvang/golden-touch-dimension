@@ -136,26 +136,51 @@
   if ($('#cart-name') && initialMeta.name) $('#cart-name').value = initialMeta.name;
   if ($('#cart-location') && initialMeta.location) $('#cart-location').value = initialMeta.location;
 
-  /* ---------- Catalogue (on books.html) ---------- */
+  const cardImg = b => b.mockup || b.cover;
+  const flatCover = b => b.cover || b.mockup;
+
+  /* ---------- Catalogue & Grade Filters (on books.html) ---------- */
   const list = $('#books-list');
-  if (list && BOOKS.length) {
+  const filterBar = $('#books-filters');
+  let activeGrade = 'all';
+
+  function renderFilters() {
+    if (!filterBar || !BOOKS.length) return;
+    const pills = [{ id: 'all', text: `All editions (${BOOKS.length})` }]
+      .concat(BOOKS.map(b => ({ id: b.id, text: b.shortGrade || b.grade })));
+    filterBar.innerHTML = pills.map(p => `
+      <button type="button" class="cred-filter-btn${activeGrade === p.id ? ' active' : ''}" data-book-filter="${esc(p.id)}" aria-pressed="${activeGrade === p.id}">
+        ${esc(p.text)}
+      </button>`).join('');
+  }
+
+  function renderCatalogue() {
+    if (!list || !BOOKS.length) return;
     const empty = $('#books-empty');
     if (empty) empty.hidden = true;
-    list.innerHTML = BOOKS.map(b => `
-      <article class="book-item">
+    const visible = activeGrade === 'all' ? BOOKS : BOOKS.filter(b => b.id === activeGrade);
+    list.innerHTML = visible.map(b => `
+      <article class="book-item" data-book-id="${esc(b.id)}">
         <button class="book-cover" type="button" data-zoom="${esc(b.id)}" aria-label="Enlarge cover: ${esc(label(b))}">
-          <img src="${esc(b.cover)}" alt="${esc(b.title)} — ${esc(b.grade)} cover" loading="lazy" decoding="async" width="300" height="400">
+          <img src="${esc(cardImg(b))}" alt="${esc(b.title)} — ${esc(b.grade)} 3D book mockup" loading="lazy" decoding="async" width="900" height="1080">
           <span class="zoom-hint">${ICON.zoom}</span>
         </button>
-        <p class="grade">${esc(b.grade)}</p>
-        <h3>${esc(b.title)}</h3>
-        <p class="book-author">by ${esc(b.author)}</p>
-        <p class="book-price"><strong>${money(b.price)}</strong><span class="sample-badge">Sample price</span></p>
-        <div class="book-actions">
-          <button class="button outline" type="button" data-details="${esc(b.id)}" aria-label="View details: ${esc(label(b))}">View details</button>
-          <button class="button primary" type="button" data-add="${esc(b.id)}" aria-label="Add ${esc(label(b))} to cart">Add to cart</button>
+        <div class="book-body">
+          <p class="grade">${esc(b.grade)}</p>
+          <h3>${esc(b.title)}</h3>
+          <p class="book-author">by ${esc(b.author)}</p>
+          <p class="book-price"><strong>${money(b.price)}</strong><span class="sample-badge">Sample price</span></p>
+          <div class="book-actions">
+            <button class="button outline" type="button" data-details="${esc(b.id)}" aria-label="View details: ${esc(label(b))}">View details</button>
+            <button class="button primary" type="button" data-add="${esc(b.id)}" aria-label="Add ${esc(label(b))} to cart">Add to cart</button>
+          </div>
         </div>
       </article>`).join('');
+  }
+
+  if (list && BOOKS.length) {
+    renderFilters();
+    renderCatalogue();
   }
 
   /* ---------- Dialog helpers with focus restoration ---------- */
@@ -214,7 +239,7 @@
       <div class="book-detail">
         <div class="bd-media">
           <button class="book-cover bd-cover" type="button" data-zoom="${esc(b.id)}" aria-label="Enlarge cover: ${esc(label(b))}">
-            <img src="${esc(b.cover)}" alt="${esc(b.title)} — ${esc(b.grade)} cover" width="300" height="420">
+            <img src="${esc(cardImg(b))}" alt="${esc(b.title)} — ${esc(b.grade)} book" width="900" height="1080">
             <span class="zoom-hint">${ICON.zoom}</span>
           </button>
         </div>
@@ -300,6 +325,14 @@
       return;
     }
 
+    const filterBtn = e.target.closest('[data-book-filter]');
+    if (filterBtn) {
+      activeGrade = filterBtn.dataset.bookFilter;
+      renderFilters();
+      renderCatalogue();
+      return;
+    }
+
     const t = e.target.closest('[data-add],[data-details],[data-zoom],[data-zoom-src],[data-open-cart]');
     if (!t) return;
     if (t.hasAttribute('data-add')) {
@@ -313,7 +346,7 @@
       openDetails(t.dataset.details, t);
     } else if (t.hasAttribute('data-zoom')) {
       const b = byId[t.dataset.zoom];
-      if (b) openZoom(b.cover, label(b) + ' — cover', t);
+      if (b) openZoom(flatCover(b), label(b) + ' — cover', t);
     } else if (t.hasAttribute('data-zoom-src')) {
       openZoom(t.dataset.zoomSrc, t.dataset.zoomTitle || 'Sample page', t);
     } else if (t.hasAttribute('data-open-cart')) {
@@ -328,7 +361,7 @@
     const b = i.book, id = esc(b.id), name = esc(label(b));
     return `
       <li class="cart-item">
-        <img src="${esc(b.cover)}" alt="" width="56" height="78" loading="lazy">
+        <img src="${esc(cardImg(b))}" alt="" width="56" height="67" loading="lazy">
         <div class="ci-main">
           <p class="ci-title">${esc(b.title)}</p>
           <p class="ci-meta">${esc(b.grade)} · ${money(b.price)} each</p>
